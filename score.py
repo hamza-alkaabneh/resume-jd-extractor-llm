@@ -128,7 +128,8 @@ def run_evaluation(tag, model_path, questions, cfg, device):
             "model_answer": ans, "score": score, "error_category": err_cat, "note": note
         })
 
-    with open(f"results/{tag}_results.csv", "w", newline="", encoding="utf-8") as out:
+    os.makedirs("results/phase2", exist_ok=True)
+    with open(f"results/phase2/{tag}_results.csv", "w", newline="", encoding="utf-8") as out:
         writer = csv.DictWriter(out, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
@@ -145,8 +146,8 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     questions = load_test_questions()
 
-    cpt_m = json.load(open("results/cpt_metrics.json"))
-    sft_m = json.load(open("results/sft_metrics.json"))
+    cpt_m = json.load(open("results/phase2/cpt_metrics.json"))
+    sft_m = json.load(open("results/phase2/sft_metrics.json"))
     ppl_base, ppl_cpt = cpt_m["perplexity_before"], cpt_m["perplexity_after"]
 
     base_res = run_evaluation("base", cfg["model_name"], questions, cfg, device)
@@ -162,7 +163,7 @@ def main():
 | + SFT | {ppl_cpt} | {sft_res['accuracy']}% | {sft_res['refusal_accuracy']}% | {sft_res['latency']} | {sft_m['total_pairs']} pairs, answer-only loss |
 """
     open("SCOREBOARD.md", "w", encoding="utf-8").write(scoreboard)
-    json.dump({"base": base_res, "cpt": cpt_res, "sft": sft_res}, open("results/scoreboard_summary.json", "w"), indent=2)
+    json.dump({"base": base_res, "cpt": cpt_res, "sft": sft_res}, open("results/phase2/scoreboard_summary.json", "w"), indent=2)
 
     print("\n" + scoreboard)
     print("SFT Error Breakdown:", sft_res["errors"])

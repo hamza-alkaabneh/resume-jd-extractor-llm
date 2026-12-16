@@ -127,7 +127,7 @@ def main():
     np.random.seed(cfg["seed"])
     torch.manual_seed(cfg["seed"])
 
-    os.makedirs("results", exist_ok=True)
+    os.makedirs("results/phase2", exist_ok=True)
     os.makedirs("checkpoints/gpt2-sft", exist_ok=True)
 
     pairs = prepare_sft_pairs()
@@ -190,7 +190,7 @@ def main():
     plt.ylabel("Loss")
     plt.title("Supervised Fine-Tuning (SFT) Loss Curve")
     plt.legend()
-    plt.savefig("results/sft_loss_curve.png")
+    plt.savefig("results/phase2/sft_loss_curve.png")
     plt.close()
 
     json.dump({
@@ -199,7 +199,7 @@ def main():
         "val_pairs": len(val_pairs),
         "train_losses": [round(x, 4) for x in train_losses],
         "val_losses": [round(x, 4) for x in val_losses]
-    }, open("results/sft_metrics.json", "w"), indent=2)
+    }, open("results/phase2/sft_metrics.json", "w"), indent=2)
     print("Stage 2 complete!")
 
 if __name__ == "__main__":

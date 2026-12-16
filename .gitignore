@@ -1,0 +1,9 @@
+checkpoints/
+merged/
+gguf/
+*.gguf
+*.safetensors
+*.bin
+__pycache__/
+*.pyc
+.env

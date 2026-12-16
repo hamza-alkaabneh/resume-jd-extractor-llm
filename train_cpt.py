@@ -77,7 +77,7 @@ def main():
     np.random.seed(cfg["seed"])
     torch.manual_seed(cfg["seed"])
 
-    os.makedirs("results", exist_ok=True)
+    os.makedirs("results/phase2", exist_ok=True)
     os.makedirs("checkpoints/gpt2-cpt", exist_ok=True)
 
     prepare_cpt_files()
@@ -142,7 +142,7 @@ def main():
     plt.ylabel("Loss")
     plt.title("Continued Pretraining Loss Curve")
     plt.legend()
-    plt.savefig("results/cpt_loss_curve.png")
+    plt.savefig("results/phase2/cpt_loss_curve.png")
     plt.close()
 
     json.dump({
@@ -152,7 +152,7 @@ def main():
         "perplexity_after": round(ppl_after, 2),
         "completions_before": comp_before,
         "completions_after": comp_after
-    }, open("results/cpt_metrics.json", "w"), indent=2)
+    }, open("results/phase2/cpt_metrics.json", "w"), indent=2)
     print("Stage 1 complete!")
 
 if __name__ == "__main__":
