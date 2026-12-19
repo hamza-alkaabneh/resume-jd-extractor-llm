@@ -1,3 +1,4 @@
+# Phase 2 settings (frozen)
 seed: 42
 model_name: gpt2
 block_size: 512
@@ -6,3 +7,37 @@ sft_epochs: 3
 learning_rate: 0.00005
 max_new_tokens: 64
 temperature: 0.0
+
+# Phase 3 settings
+phase3:
+  base_model: HuggingFaceTB/SmolLM2-1.7B-Instruct
+  hf_org: hamza-university-projects
+  lora_repo: hamza-university-projects/resume-lora
+  qlora_repo: hamza-university-projects/resume-qlora
+  gguf_repo: hamza-university-projects/resume-gguf
+  system_prompt: >-
+    You are a technical recruiting assistant. Answer questions about candidates
+    and job descriptions accurately and concisely using only the dataset. If
+    information is missing, private, or out of scope, reply starting with
+    "I don't know."
+  max_length: 1024
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  learning_rate: 0.0002
+  warmup_ratio: 0.10
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  num_train_epochs: 3
+  eval_steps: 10
+  seed: 42
+  ollama_base_url: http://localhost:11434/v1
+  ollama_model_name: resume-model
