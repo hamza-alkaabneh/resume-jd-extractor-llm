@@ -1,0 +1,15 @@
+{
+  "tag": "baseline_3shot",
+  "accuracy": 13.3,
+  "refusal_accuracy": 0.0,
+  "avg_latency_s": 1.4,
+  "tokens_per_sec": 37.15,
+  "grader_agreement": 70.0,
+  "errors": {
+    "Format failure": 0,
+    "Hallucination": 10,
+    "Knowledge missing": 14,
+    "Refusal error": 4,
+    "Test-case problem": 0
+  }
+}

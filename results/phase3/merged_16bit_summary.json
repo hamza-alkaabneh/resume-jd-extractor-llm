@@ -1,0 +1,15 @@
+{
+  "tag": "merged_16bit",
+  "accuracy": 76.7,
+  "refusal_accuracy": 75.0,
+  "avg_latency_s": 0.87,
+  "tokens_per_sec": 38.83,
+  "grader_agreement": 80.0,
+  "errors": {
+    "Format failure": 0,
+    "Hallucination": 6,
+    "Knowledge missing": 0,
+    "Refusal error": 1,
+    "Test-case problem": 0
+  }
+}
