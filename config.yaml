@@ -35,8 +35,8 @@ phase3:
   warmup_ratio: 0.10
   per_device_train_batch_size: 2
   gradient_accumulation_steps: 4
-  num_train_epochs: 5
-  eval_steps: 15
+  num_train_epochs: 6
+  eval_steps: 20
   seed: 42
   ollama_base_url: http://localhost:11434/v1
   ollama_model_name: resume-model
