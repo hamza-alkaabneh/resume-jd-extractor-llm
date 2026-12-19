@@ -1,0 +1,16 @@
+FROM ./resume-model-Q4_K_M.gguf
+
+TEMPLATE """{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{- range .Messages }}{{- if ne .Role "system" }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}{{- end }}<|im_start|>assistant
+"""
+
+SYSTEM """You are a technical recruiting assistant for the Resume and Job Description Extractor dataset. Answer questions about candidates and job descriptions accurately and concisely using the project records."""
+
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|im_start|>"
+PARAMETER temperature 0.0
+PARAMETER num_predict 64
+PARAMETER num_ctx 2048
