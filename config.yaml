@@ -16,10 +16,9 @@ phase3:
   qlora_repo: hamza-university-projects/resume-qlora
   gguf_repo: hamza-university-projects/resume-gguf
   system_prompt: >-
-    You are a technical recruiting assistant. Answer questions about candidates
-    and job descriptions accurately and concisely using only the dataset. If
-    information is missing, private, or out of scope, reply starting with
-    "I don't know."
+    You are a technical recruiting assistant for the Resume and Job Description
+    Extractor dataset. Answer questions about candidates and job descriptions
+    accurately and concisely using the project records.
   max_length: 1024
   lora_r: 16
   lora_alpha: 32
@@ -35,9 +34,9 @@ phase3:
   learning_rate: 0.0002
   warmup_ratio: 0.10
   per_device_train_batch_size: 2
-  gradient_accumulation_steps: 8
-  num_train_epochs: 3
-  eval_steps: 10
+  gradient_accumulation_steps: 4
+  num_train_epochs: 5
+  eval_steps: 15
   seed: 42
   ollama_base_url: http://localhost:11434/v1
   ollama_model_name: resume-model
