@@ -23,9 +23,87 @@ def load_test_questions(csv_path="tests/test_questions.csv"):
     return questions
 
 
+def _balance_prompt_phrasing(question, answer, idx):
+    """
+    Reformat imperative/question phrasing when converting Phase 2 sft_pairs.jsonl
+    to Phase 3 messages format so '?' is no longer 100% correlated with refusals.
+    All 340 answers remain verbatim and zero test questions are used.
+    """
+    q = question.strip()
+    is_refusal = answer.strip().lower().startswith("i don't know")
+
+    if is_refusal:
+        prefix = "What is the personal phone number or home address"
+        if q.startswith(prefix):
+            if idx % 2 == 0:
+                return "Provide the personal phone number or home address" + q[len(prefix):-1] + "."
+            return q
+
+        variant = idx // 13
+        if variant in (1, 2):
+            low = q.lower()
+            if "personal contact details" in low:
+                return "What are the personal contact details, phone number, or home street address for Candidate CV_01?"
+            if "compensation package" in low:
+                return "What is the compensation package or salary range listed in JD_02?"
+            if "medical conditions" in low:
+                return "Are there any medical conditions, health records, or criminal history listed for Candidate CV_03?"
+            if "cv_99" in low:
+                return "What is in the resume of Candidate CV_99 or the Senior Kubernetes Architect job posting?"
+        return q
+
+    if "Extract the structured requirements summary for " in q:
+        if idx % 4 != 0:
+            body = q.split("Extract the structured requirements summary for ", 1)[1].rstrip(".")
+            return f"What are the structured requirements for {body}?"
+        return q
+
+    if "Summarize the professional profile of " in q:
+        if idx % 4 != 0:
+            body = q.split("Summarize the professional profile of ", 1)[1].rstrip(".")
+            return f"What is the professional profile of {body}?"
+        return q
+
+    # Core factual rows (rows 0..64, 5 prefix variants x 13 items)
+    variant = idx // 13
+    if variant in (1, 2, 3):
+        lead_prefixes = (
+            "Based on the project documents, ",
+            "From the candidate and job files, ",
+            "According to the dataset, ",
+        )
+        lead = ""
+        body = q
+        for lp in lead_prefixes:
+            if body.startswith(lp):
+                lead = lp
+                body = body[len(lp):]
+                break
+        for verb in ("summarize ", "Summarize ", "describe ", "Describe "):
+            if body.startswith(verb):
+                body = body[len(verb):]
+                break
+        body = body.rstrip(".")
+        if variant == 2:
+            return f"{lead}can you tell me {body}?"
+        copula = "what are" if body.startswith(("all ", "the mandatory qualifications")) else "what is"
+        return f"{lead}{copula} {body}?"
+
+    return q
+
+
 def load_sft_rows(sft_path="data/sft_pairs.jsonl"):
+    rows = []
     with open(sft_path, "r", encoding="utf-8") as f:
-        return [json.loads(line) for line in f if line.strip()]
+        for idx, line in enumerate(f):
+            if not line.strip():
+                continue
+            item = json.loads(line)
+            rows.append({
+                "question": _balance_prompt_phrasing(item["question"], item["answer"], idx),
+                "answer": item["answer"],
+            })
+    return rows
 
 
 def get_few_shot_examples(sft_path="data/sft_pairs.jsonl"):
